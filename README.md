@@ -11,6 +11,8 @@
 
 The demo runs locally in your browser. Try writing a comment, then switch to **Code** to see the React example. Refreshing clears your changes.
 
+For a full Next.js example, [Swiss Folio](https://github.com/knuznr/swiss-folio) includes Margit as an optional integration. See [how the blog connects each post](https://github.com/knuznr/swiss-folio/blob/main/app/components/blog-comments.tsx) or [try the live integration](https://kaanuzuner.dev/blog/time-complexity#comments).
+
 ## How it works
 
 Margit wraps [@giscus/react](https://github.com/giscus/giscus-component). You supply a site ID and a post ID. Margit combines them into a discussion title, uses strict matching, and loads the widget when the comment section comes within 400 pixels of the viewport.
