@@ -2,7 +2,9 @@
 
 GitHub-powered conversations for React blogs. Readers can follow along without signing in and use their GitHub account to reply. Each post gets its own public Discussion through [giscus](https://giscus.app/).
 
-![Margit demo showing a post and its discussion](docs/preview.png)
+[Try the interactive demo](https://knuznr.github.io/margit/) · [Set up your repository](https://giscus.app/)
+
+[![Margit local comment editor and example thread](docs/preview.png)](https://knuznr.github.io/margit/)
 
 ## Install from GitHub
 
