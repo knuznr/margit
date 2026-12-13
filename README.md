@@ -5,7 +5,7 @@
 [![npm version](https://img.shields.io/npm/v/margit.svg)](https://www.npmjs.com/package/margit)
 [![MIT license](https://img.shields.io/badge/license-MIT-6441d9.svg)](https://github.com/knuznr/margit/blob/main/LICENSE)
 
-[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
+[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
 [![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png)](https://knuznr.github.io/margit/)
 
@@ -63,13 +63,46 @@ Render `<PostFooter postId="hello-world" />` below the article. Scroll to the fo
 
 ### Keep the same thread after a move
 
+**A thread follows its IDs.** Margit passes `mapping="specific"`, `term={threadKey(siteId, postId)}` and `strict="1"` to giscus. The key is the literal string `siteId/postId`. Margit never reads the pathname to build it.
+
+Suppose your footer uses `siteId="journal"` and originally passed the slug `hello` as its post ID. Before renaming the file to `welcome.mdx`, save the **old** slug in its front matter.
+
+```yaml
+---
+title: Welcome
+commentsId: hello
+---
+```
+
+Pass the saved value through the footer from the example above. Your blog reads the front matter. Margit receives only the resulting ID.
+
+```tsx
+<PostFooter postId={post.commentsId ?? post.slug} />
+```
+
+The slug fallback works until you rename a post. For new posts, assign a permanent ID on day one. Keep the GitHub repository, category and site ID unchanged.
+
 | Page | Site ID | Post ID | Discussion title |
 | --- | --- | --- | --- |
 | Original article at `/notes/hello` | `journal` | `hello` | `journal/hello` |
 | Same article at `/writing/welcome` | `journal` | `hello` | `journal/hello` |
 | A separate documentation page | `docs` | `hello` | `docs/hello` |
 
-Store a permanent ID in front matter if your slugs change. Keep the repository and category stable too. Two posts with identical IDs in the same site and category share a conversation.
+Check the wrapper’s `data-margit` attribute before and after the move. Both pages should produce `journal/hello`. Two different posts with that same key in the same repository and category will share comments.
+
+#### Moving from pathname-based giscus
+
+Margit does not migrate existing discussions automatically. With [strict matching](https://github.com/giscus/giscus/blob/main/ADVANCED-USAGE.md#data-strict), giscus looks for the SHA-1 hash of the expected title in the discussion body. Renaming a discussion alone can leave the old hash in place.
+
+1. Find the original discussion and record its URL. Confirm that it belongs to the repository and category you configured.
+2. Run this command with your exact Margit key. It prints a hidden Markdown comment containing the hash, without hashing a trailing newline.
+
+   ```sh
+   node -e "console.log('<!-- ' + require('node:crypto').createHash('sha1').update(process.argv[1]).digest('hex') + ' -->')" 'journal/hello'
+   ```
+
+3. Add the printed line to the original discussion body, preserving its contents. Keep the old marker while the old site still uses it.
+4. After GitHub indexes the edit, open the new page and verify that the original replies appear **before** posting or reacting. If the thread looks empty, recheck the key and category first. A new interaction could create a second discussion.
 
 ## API
 
