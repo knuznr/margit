@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margit · GitHub conversations for React blogs</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#122347;--blue:#204bdd;--paper:white;--line:#cbd6eb;--bg:#edf3ff;margin:0;font:17px/1.5 system-ui;color:var(--ink);background:var(--bg)}
+body.dark{--ink:#e3ebff;--paper:#172441;--blue:#9abaff;--bg:#101932;--line:#405681}
+main,nav{width:min(1100px,90%);margin:auto}
+nav,header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{padding:30px 0;border-bottom:1px solid var(--line)}
+a,button{color:var(--blue);font:bold 15px system-ui}
+button{background:none;border:none;cursor:pointer;padding:10px 0}
+a{text-underline-offset:4px}
+main{display:grid;grid-template-columns:45% 50%;justify-content:space-between;align-items:center;min-height:72vh;padding:64px 0}
+h1{font:bold clamp(72px,10vw,146px)/1 Georgia;letter-spacing:-.075em;margin:0;color:var(--blue)}
+p{max-width:29em}
+.lead{font-size:clamp(21px,2.2vw,31px);line-height:1.25;letter-spacing:-.03em;max-width:16em}
+article{border-radius:14px;background:var(--paper);box-shadow:0 24px 60px #142a6520;padding:8%;position:relative}
+article:before{content:"";position:absolute;left:5%;top:0;height:100%;border-left:1px solid var(--line)}
+h2{font: bold 33px/1.12 Georgia;margin:24px 0 12px}
+aside{background:#214bd9;color:white;border-radius:16px 16px 2px 16px;margin:30px -16% 24px 6%;padding:22px 26px;transform:rotate(-2deg);box-shadow:0 12px 24px #1536a322}
+aside p{margin:6px 0}
+code,small{font:14px/1.7 monospace}
+code{display:block;color:var(--blue);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:1150px){aside{margin-right:-7%}}
+@media(max-width:820px){main{display:block;padding:30px 0}article{margin-top:36px}aside{margin-right:0}footer{flex-wrap:wrap}}
+</style>
+<nav><b>Margit / React</b><header><button id="theme">Dark mode</button><a href="https://github.com/knuznr/margit">GitHub ↗</a></header></nav>
+<main>
+<section>
+<h1>Margit</h1>
+<p class="lead">Give every blog post a conversation on GitHub.</p>
+<p>Readers can follow along without signing in. Replies live in your GitHub Discussions.</p>
+<code id="snippet"></code>
+<br><a href="https://github.com/knuznr/margit#install-from-github">Set up Margit</a>
+</section>
+<article aria-live="polite">
+<header><small>Example thread</small><button id="swap">Switch post ⇄</button></header>
+<h2></h2>
+<p id="excerpt"></p>
+<aside><b id="author"></b><p id="reply"></p></aside>
+<footer><small id="key"></small><small>Sample data</small></footer>
+</article>
+</main>
+<script>
+const posts = [
+['sorting','Why stable sorting matters','Sort a playlist by artist, then by year. A stable sort keeps the artists in order within each year.','@ada','Would this also work for a table with two sortable columns?'],
+['urls','When a URL changes','An article can move from /notes to /writing. Its permanent ID travels with it.','@leo','Keeping the original post ID saved our entire discussion.']
+]
+let i=0
+const $=selector=>document.querySelector(selector)
+function render(){
+ const [id,title,text,name,comment]=posts[i]
+ $('h2').textContent=title
+ $('#excerpt').textContent=text
+ $('#author').textContent=name
+ $('#reply').textContent=comment
+ $('#key').textContent='journal/'+id
+ $('#snippet').textContent='<Comments siteId="journal" postId="'+id+'" repository={repo} />'
+}
+$('#swap').onclick=()=>{i=1-i;render()}
+$('#theme').onclick=()=>{$('#theme').textContent=document.body.classList.toggle('dark')?'Light mode':'Dark mode'}
+render()
+</script>
+</html>
