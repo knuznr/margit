@@ -3,11 +3,11 @@
 **GitHub Discussions for React blogs.** Give each post a comment thread that stays with it when you change its URL.
 
 [![npm version](https://img.shields.io/npm/v/margit.svg)](https://www.npmjs.com/package/margit)
-[![MIT license](https://img.shields.io/badge/license-MIT-6441d9.svg)](LICENSE)
+[![MIT license](https://img.shields.io/badge/license-MIT-6441d9.svg)](https://github.com/knuznr/margit/blob/main/LICENSE)
 
 [Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
-[![Margit demo with a comment editor, reactions and a switch between preview and code](docs/preview.png)](https://knuznr.github.io/margit/)
+[![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png)](https://knuznr.github.io/margit/)
 
 The demo runs locally in your browser. Try writing a comment, then switch to **Code** to see the React example. Refreshing clears your changes.
 
@@ -104,4 +104,4 @@ Both IDs must start with an ASCII letter or digit. Subsequent characters can als
 
 See [CONTRIBUTING.md](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md) for local setup, package tests and the demo workflow. [Report a bug](https://github.com/knuznr/margit/issues/new) with a minimal reproduction and redacted configuration.
 
-[MIT](LICENSE) · Built on [giscus](https://github.com/giscus/giscus).
+[MIT](https://github.com/knuznr/margit/blob/main/LICENSE) · Built on [giscus](https://github.com/giscus/giscus).
