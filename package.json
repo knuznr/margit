@@ -2,13 +2,25 @@
   "name": "margit",
   "version": "0.1.0",
   "description": "GitHub-powered conversations for your blog",
-  "repository": "github:knuznr/margit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knuznr/margit.git"
+  },
   "license": "MIT",
   "type": "module",
   "main": "./index.js",
   "types": "./index.d.ts",
-  "files": ["index.js", "index.d.ts"],
-  "scripts": {"test": "node --test"},
-  "peerDependencies": {"react": ">=18"},
-  "dependencies": {"@giscus/react": "^3.1.0"}
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "@giscus/react": "^3.1.0"
+  }
 }
