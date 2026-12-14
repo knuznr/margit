@@ -72,6 +72,7 @@ import { CommentCount } from 'margit'
   repository={repository}
   siteId="journal"
   postId={post.commentsId}
+  endpoint="/api/comment-count"
   loadingFallback="…"
   errorFallback="—"
 />
@@ -81,7 +82,9 @@ The component renders a number in a `span`. For custom labels, pass `format={n =
 
 A count includes top-level comments only. Replies and other passages are excluded. A missing discussion returns zero. A failed or rate-limited request shows `errorFallback` instead. Both fallbacks are empty by default.
 
-Each visible thread needs a read from the [giscus discussions endpoint](https://github.com/giscus/giscus/blob/main/pages/api/discussions/index.ts). Margit requests the smallest comment page, reads the total and discards the comment content. Concurrent reads for the same thread share a request. Counts refresh on remount. No iframe or GitHub token is needed. If your site restricts network connections, allow `https://giscus.app` in `connect-src`.
+For production, provide a same-origin route such as `/api/comment-count`. Margit sends a GET with `?term=journal%2Fcaching` and expects JSON such as `{ "count": 4 }`. Validate the term against your published posts, use a fixed repository and category, and cache results. Return zero only for an empty or missing thread. Use a non-2xx status for other errors.
+
+Without `endpoint`, Margit queries the [giscus discussions endpoint](https://github.com/giscus/giscus/blob/main/pages/api/discussions/index.ts) directly. This works only on origins allowed by giscus CORS. Concurrent reads for the same URL share one request. Counts refresh on remount. No iframe or browser token is required.
 
 Counts load within 400 pixels of the viewport, independently of the editor's click-to-load setting. For consent-based loading, pass `disabled={!hasConsent}` or mount the counter after consent.
 

@@ -30,6 +30,10 @@ const { outputFiles } = await build({
           onLoad: () => events.push(noteId)
         }, createElement('p', null, noteId)))
       ))
+      window.localCount = () => root.render(createElement(CommentCount, {
+        repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
+        siteId: 'journal', postId: 'one', endpoint: '/api/comment-count'
+      }))
       window.counts = () => root.render(createElement('section', { style: { paddingTop: 3000 } },
         ...['one', 'one', 'empty', 'broken', 'invalid', 'passage'].map((id, key) =>
           createElement(CommentCount, {
@@ -147,6 +151,10 @@ try {
   assert.deepEqual(await counts.allTextContents(),
     ['7 comments', '7 comments', '0 comments', 'Unavailable', 'Unavailable', '2 comments'])
   assert.equal(await page.locator('iframe').count(), 0)
+  await page.route('https://example.org/api/comment-count?term=journal%2Fone',
+    route => route.fulfill({ json: { count: 4 } }))
+  await page.evaluate(() => localCount())
+  await page.waitForFunction(() => document.querySelector('[data-margit-count]')?.textContent === '4')
   await page.clock.install()
   await page.evaluate(() => render({ postId: 'two', activation: 'lazy', compact: true }))
   await page.frameLocator('iframe').locator('main').waitFor()

@@ -55,6 +55,8 @@ export interface CommentCountProps extends Pick<CommentsProps,
   'repository' | 'siteId' | 'postId' | 'disabled' | 'className' | 'style' | 'loadingFallback'> {
   /** Omit for the post discussion. Supply a stable passage ID for a Margin Note. */
   noteId?: string
+  /** A server route accepting ?term= and returning { count: number }. */
+  endpoint?: string
   format?: (count: number) => ReactNode
   errorFallback?: ReactNode
 }

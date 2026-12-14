@@ -216,21 +216,23 @@ async function requestCount(url, signal) {
   const response = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
   const data = await response.json()
   if (response.status === 404 && data?.error === 'Discussion not found') return 0
-  const count = data?.discussion?.totalCommentCount
+  const count = data?.discussion?.totalCommentCount ?? data?.count
   if (!response.ok || !Number.isSafeInteger(count) || count < 0) {
     throw new Error('Could not read the giscus comment count')
   }
   return count
 }
 
-export function CommentCount({ repository, siteId, postId, noteId, disabled, ...props }) {
+export function CommentCount({ repository, siteId, postId, noteId, disabled, endpoint, ...props }) {
   if (disabled) return null
   if (!configured(repository)) return props.errorFallback ?? null
   const term = noteId === undefined ? threadKey(siteId, postId) : noteKey(siteId, postId, noteId)
   const params = new URLSearchParams({
     repo: repository.repo, category: repository.category, term, strict: 'true', first: '1'
   })
-  const url = 'https://giscus.app/api/discussions?' + params
+  const url = endpoint
+    ? endpoint + '?' + new URLSearchParams({ term })
+    : 'https://giscus.app/api/discussions?' + params
   return createElement(Count, { ...props, key: url, url, term })
 }
 
