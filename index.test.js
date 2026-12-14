@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Comments, createMargit, threadKey } from './index.js'
+import { Comments, createMargit, MarginNote, threadKey } from './index.js'
 
 test('stable, isolated discussion titles', () => {
   assert.equal(threadKey('notes', 'hello'), 'notes/hello')
@@ -66,4 +66,26 @@ test('configured components isolate posts and allow per-post overrides', () => {
     '<div data-margit="journal/one"><h2>Notes</h2>More</div>')
   assert.equal(render({ postId: 'two' }),
     '<div data-margit="journal/two"><h2>Replies</h2></div>')
+})
+
+function renderNote(props) {
+  return renderToStaticMarkup(createElement(MarginNote, {
+    repository: { repo: 'owner/blog', repoId: 'repo', category: 'Posts', categoryId: 'posts' },
+    siteId: 'journal', postId: 'one', noteId: 'intro', ...props
+  }, createElement('p', null, 'A paragraph.')))
+}
+
+test('passages have stable keys and start closed without a widget', () => {
+  const html = renderNote({ activateLabel: 'Discuss' })
+  assert.match(html, /data-margit-note="journal\/one\/intro"/)
+  assert.match(html, /aria-expanded="false"/)
+  assert.match(html, />Discuss<\/button>/)
+  assert.doesNotMatch(html, /data-margit=|github.com|iframe/)
+  assert.throws(() => renderNote({ noteId: 'intro/part' }), TypeError)
+  assert.throws(() => renderNote({ noteId: undefined }), TypeError)
+})
+
+test('disabled or unconfigured notes preserve the article', () => {
+  assert.equal(renderNote({ disabled: true }), '<p>A paragraph.</p>')
+  assert.equal(renderNote({ repository: null }), '<p>A paragraph.</p>')
 })

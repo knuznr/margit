@@ -10,7 +10,7 @@ const { outputFiles } = await build({
     contents: `
       import { createElement } from 'react'
       import { createRoot } from 'react-dom/client'
-      import { createMargit } from './index.js'
+      import { createMargit, MarginNote } from './index.js'
       const root = createRoot(document.querySelector('#app'))
       window.events = []
       const Comments = createMargit({
@@ -18,6 +18,18 @@ const { outputFiles } = await build({
         siteId: 'journal', activation: 'click', loadingFallback: 'Loading',
         onLoad: () => events.push('ready'), onError: error => events.push(error.message)
       })
+      window.note = (noteId, text = 'Private excerpt and more.') => root.render(createElement(MarginNote, {
+        repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
+        siteId: 'journal', postId: 'one', noteId
+      }, createElement('p', { style: { overflowWrap: 'anywhere' } }, text)))
+      window.twoNotes = () => root.render(createElement('article', null,
+        ...['first', 'second'].map(noteId => createElement(MarginNote, {
+          key: noteId,
+          repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
+          siteId: 'journal', postId: 'one', noteId,
+          onLoad: () => events.push(noteId)
+        }, createElement('p', null, noteId)))
+      ))
       window.render = props => root.render(createElement(Comments, { postId: 'one', ...props }))
       render({ inputPosition: 'bottom', reactions: false, theme: 'https://example.org/paper.css' })
     `
@@ -69,7 +81,33 @@ try {
   await button.waitFor()
   assert.equal(await page.locator('iframe').count(), 0)
   assert.equal(requests.length, 1)
+  await page.evaluate(() => note('intro'))
+  const passage = page.locator('[data-margit-note] p')
+  await passage.evaluate(p => window.getSelection().setBaseAndExtent(p.firstChild, 0, p.firstChild, 15))
+  await page.getByRole('button', { name: 'Discuss selection' }).waitFor()
+  assert.equal(requests.length, 1)
+  await button.click()
+  await page.frameLocator('iframe').locator('main').waitFor()
+  assert.equal(await page.locator('blockquote').textContent(), 'Private excerpt')
+  assert.equal(requests[1].searchParams.get('term'), 'journal/one/intro')
+  assert.doesNotMatch(requests[1].href, /Private/)
+  await button.press('Enter')
+  await page.locator('iframe').waitFor({ state: 'detached' })
+  await page.evaluate(() => window.getSelection().removeAllRanges())
+  await page.getByRole('button', { name: 'Discuss this passage' }).press('Space')
+  await page.frameLocator('iframe').locator('main').waitFor()
+  assert.equal(await page.locator('blockquote').count(), 0)
+  assert.equal(requests[2].searchParams.get('term'), 'journal/one/intro')
+  await page.evaluate(() => note('conclusion', 'a'.repeat(100)))
+  await page.locator('iframe').waitFor({ state: 'detached' })
+  assert.equal(await button.getAttribute('aria-expanded'), 'false')
   await page.setViewportSize({ width: 360, height: 800 })
+  // A long identifier can fit in the article but overflow a narrower blockquote.
+  await passage.evaluate(p => window.getSelection().selectAllChildren(p))
+  await page.getByRole('button', { name: 'Discuss selection' }).click()
+  await page.frameLocator('iframe').locator('main').waitFor()
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360)
+  await button.click()
   await page.clock.install()
   await page.evaluate(() => render({ postId: 'two', activation: 'lazy', compact: true }))
   await page.frameLocator('iframe').locator('main').waitFor()
@@ -80,6 +118,26 @@ try {
   await page.getByText('Loading').waitFor({ state: 'hidden' })
   await page.evaluate(() => render({ disabled: true }))
   await page.locator('[data-margit]').waitFor({ state: 'detached' })
+  await page.evaluate(() => twoNotes())
+  for (const id of ['first', 'second']) {
+    await page.locator(`[data-margit-note$="/${id}"]`).getByRole('button').press('Enter')
+  }
+  const first = page.locator('[data-margit-note$="/first"] iframe')
+  const second = page.locator('[data-margit-note$="/second"] iframe')
+  await page.frameLocator('[data-margit-note$="/first"] iframe').locator('main').waitFor()
+  await page.frameLocator('[data-margit-note$="/second"] iframe').locator('main').waitFor()
+  const resize = (id, height) =>
+    page.frameLocator(`[data-margit-note$="/${id}"] iframe`).locator('main')
+      .evaluate((_, resizeHeight) => parent.postMessage({ giscus: { resizeHeight } }, 'https://example.org'), height)
+  await resize('first', 310)
+  await resize('second', 190)
+  await page.waitForFunction(() => events.includes('first') && events.includes('second'))
+  assert.equal(await first.evaluate(frame => frame.style.height), '310px')
+  assert.equal(await second.evaluate(frame => frame.style.height), '190px')
+  for (const id of ['first', 'second']) {
+    const request = requests.find(url => url.searchParams.get('term') === 'journal/one/' + id)
+    assert.equal(request.searchParams.get('session'), 'test')
+  }
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360)
   console.log('Browser checks passed')
 } finally {

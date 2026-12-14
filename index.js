@@ -1,6 +1,6 @@
 'use client'
 
-import { createElement, useEffect, useRef, useState } from 'react'
+import { createElement, useEffect, useId, useRef, useState } from 'react'
 import Giscus from '@giscus/react'
 
 function validateIds(...ids) {
@@ -135,5 +135,57 @@ function Thread({
     fallback ?? (!compact && createElement('a', {
       href: 'https://github.com/' + repository.repo + '/discussions'
     }, 'GitHub Discussions'))
+  )
+}
+
+export function MarginNote({ repository, siteId, postId, noteId, disabled, children, ...props }) {
+  if (disabled || !configured(repository)) return children ?? null
+  validateIds(noteId)
+  const term = threadKey(siteId, postId) + '/' + noteId
+  return createElement(Passage, {
+    ...props, repository, term, children,
+    key: JSON.stringify([repository.repo, repository.repoId, repository.categoryId, term])
+  })
+}
+
+function Passage({
+  children, term, activateLabel = 'Discuss this passage',
+  selectionLabel = 'Discuss selection', closeLabel = 'Close discussion', ...props
+}) {
+  const content = useRef(null)
+  const panelId = useId()
+  const [selection, setSelection] = useState('')
+  // null means closed. An empty quote opens the whole passage.
+  const [quote, setQuote] = useState(null)
+  const open = quote !== null
+
+  useEffect(() => {
+    const element = content.current
+    const doc = element.ownerDocument
+    function update() {
+      const range = doc.getSelection()
+      const inside = range && !range.isCollapsed && range.rangeCount === 1 &&
+        element.contains(range.anchorNode) && element.contains(range.focusNode)
+      setSelection(inside ? range.toString().trim() : '')
+    }
+    doc.addEventListener('selectionchange', update)
+    return () => doc.removeEventListener('selectionchange', update)
+  }, [])
+
+  return createElement('div', { 'data-margit-note': term },
+    createElement('div', { ref: content }, children),
+    createElement('button', {
+      type: 'button', 'aria-expanded': open, 'aria-controls': panelId,
+      // Keep the selection intact until the click captures it.
+      onMouseDown: event => { if (!open && selection) event.preventDefault() },
+      onClick: event => {
+        setQuote(open ? null : selection)
+        event.currentTarget.focus()
+      }
+    }, open ? closeLabel : selection ? selectionLabel : activateLabel),
+    createElement('div', { id: panelId, hidden: !open },
+      quote && createElement('blockquote', { style: { overflowWrap: 'anywhere' } }, quote),
+      open && createElement(Thread, { ...props, term, activation: 'lazy' })
+    )
   )
 }

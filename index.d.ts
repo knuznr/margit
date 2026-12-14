@@ -41,3 +41,12 @@ export type MargitDefaults = Omit<CommentsProps, 'postId'>
 export declare function createMargit(defaults: MargitDefaults): (
   props: Partial<MargitDefaults> & Pick<CommentsProps, 'postId'>
 ) => ReactNode
+
+export interface MarginNoteProps extends Omit<CommentsProps, 'activation'> {
+  /** Stable identifier unique within this post. */
+  noteId: string
+  children: ReactNode
+  selectionLabel?: ReactNode
+  closeLabel?: ReactNode
+}
+export declare function MarginNote(props: MarginNoteProps): ReactNode

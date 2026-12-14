@@ -5,7 +5,7 @@
 [![npm version](https://img.shields.io/npm/v/margit.svg)](https://www.npmjs.com/package/margit)
 [![MIT license](https://img.shields.io/badge/license-MIT-6441d9.svg)](https://github.com/knuznr/margit/blob/main/LICENSE)
 
-[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
+[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Margin Notes](#margin-notes) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
 [![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png)](https://knuznr.github.io/margit/)
 
@@ -60,6 +60,47 @@ export function PostFooter({ postId }: { postId: string }) {
 ```
 
 Render `<PostFooter postId="hello-world" />` below the article. Scroll to the footer and look for the GitHub sign-in button. A new post can show zero comments before its discussion exists.
+
+## Margin Notes
+
+Wrap a paragraph or a short section in `MarginNote` to give it its own discussion. Place the component **around** the paragraph so the button and thread sit below it.
+
+```tsx
+import { MarginNote } from 'margit'
+
+<MarginNote
+  repository={repository}
+  siteId="journal"
+  postId="caching"
+  noteId="invalidation"
+  compact
+>
+  <p>We invalidate a cached result whenever its source changes.</p>
+</MarginNote>
+```
+
+Select text entirely inside the passage and choose **Discuss selection**. The quote appears locally above the editor. Margit never sends the selection to giscus or inserts it into the comment. To include a quote in a public reply, copy and paste it yourself. Readers can also open the whole passage with the button using Enter or Space.
+
+Every selection in this passage shares `journal/caching/invalidation`. The article's main thread remains `journal/caching`. Use a unique, permanent `noteId` per passage with the same character rules as `postId`. Keep it when editing or reordering paragraphs. Reusing it elsewhere in the same post shares the discussion.
+
+The widget mounts only after the reader opens the passage and it approaches the viewport. Closing removes the iframe and the local quote. Save any unfinished reply before closing. After a sign-in redirect, reopen the passage to resume.
+
+```css
+[data-margit-note] > button {
+  color: #5834ba;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+[data-margit-note] blockquote {
+  margin-inline: 0;
+  border-inline-start: 3px solid #6441d9;
+  padding-inline-start: 1rem;
+}
+```
 
 ## Share settings across posts
 
@@ -183,6 +224,18 @@ Margit does not migrate existing discussions automatically. With [strict matchin
 
 ## API
 
+### `<MarginNote />`
+
+Accepts the [Comments props](#comments) except `activation`. The passage always starts closed. `className` and `style` target the inner thread. Use `[data-margit-note]` for the entire passage. Missing configuration or `disabled` preserves the article content without controls.
+
+| Prop | Type | Behavior |
+| --- | --- | --- |
+| `noteId` | `string` | Required. Stable passage identifier within a post. |
+| `children` | `ReactNode` | Required. The passage to discuss. |
+| `activateLabel` | `ReactNode` | Defaults to “Discuss this passage”. |
+| `selectionLabel` | `ReactNode` | Defaults to “Discuss selection”. |
+| `closeLabel` | `ReactNode` | Defaults to “Close discussion”. |
+
 ### `<Comments />`
 
 | Prop | Type | Behavior |
@@ -228,8 +281,6 @@ Both IDs must start with an ASCII letter or digit. Subsequent characters can als
 - **GitHub cannot find the repository.** Check app access, repository visibility and the two IDs in the configurator. If you restrict [allowed origins](https://github.com/giscus/giscus/blob/main/ADVANCED-USAGE.md), include the exact site origin.
 
 ## Roadmap
-
-**Next release** · Margin Notes for paragraph-level discussions.
 
 **Planned** · Show comment counts on blog index pages with `<CommentCount />`, expose thread data through `useComments()` and highlight active discussions.
 
