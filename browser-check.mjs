@@ -10,7 +10,7 @@ const { outputFiles } = await build({
     contents: `
       import { createElement } from 'react'
       import { createRoot } from 'react-dom/client'
-      import { createMargit, MarginNote } from './index.js'
+      import { CommentCount, createMargit, MarginNote } from './index.js'
       const root = createRoot(document.querySelector('#app'))
       window.events = []
       const Comments = createMargit({
@@ -29,6 +29,17 @@ const { outputFiles } = await build({
           siteId: 'journal', postId: 'one', noteId,
           onLoad: () => events.push(noteId)
         }, createElement('p', null, noteId)))
+      ))
+      window.counts = () => root.render(createElement('section', { style: { paddingTop: 3000 } },
+        ...['one', 'one', 'empty', 'broken', 'invalid', 'passage'].map((id, key) =>
+          createElement(CommentCount, {
+            key, repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
+            siteId: 'journal', postId: id === 'passage' ? 'one' : id,
+            noteId: id === 'passage' ? 'intro' : undefined,
+            loadingFallback: 'Loading', errorFallback: 'Unavailable',
+            format: count => count + ' comments'
+          })
+        )
       ))
       window.render = props => root.render(createElement(Comments, { postId: 'one', ...props }))
       render({ inputPosition: 'bottom', reactions: false, theme: 'https://example.org/paper.css' })
@@ -108,6 +119,34 @@ try {
   await page.frameLocator('iframe').locator('main').waitFor()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360)
   await button.click()
+  const reads = []
+  let finish
+  const held = new Promise(resolve => { finish = resolve })
+  await page.route('https://giscus.app/api/discussions?*', async route => {
+    const params = new URL(route.request().url()).searchParams
+    reads.push(Object.fromEntries(params))
+    const term = params.get('term')
+    if (term === 'journal/one') await held
+    const status = term === 'journal/empty' ? 404 : term === 'journal/broken' ? 429 : 200
+    const json = status === 404 ? { error: 'Discussion not found' }
+      : { discussion: { totalCommentCount: term === 'journal/invalid' ? -1 : term.endsWith('/intro') ? 2 : 7 } }
+    await route.fulfill({ status, json, headers: { 'access-control-allow-origin': '*' } })
+  })
+  await page.evaluate(() => counts())
+  const counts = page.locator('[data-margit-count]')
+  await counts.first().waitFor()
+  assert.equal(reads.length, 0)
+  await counts.first().scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => document.body.innerText.includes('2 comments'))
+  finish()
+  await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'))
+  assert.equal(reads.length, 5)
+  assert.deepEqual(reads.find(r => r.term === 'journal/one'), {
+    repo: 'owner/blog', category: 'Posts', term: 'journal/one', strict: 'true', first: '1'
+  })
+  assert.deepEqual(await counts.allTextContents(),
+    ['7 comments', '7 comments', '0 comments', 'Unavailable', 'Unavailable', '2 comments'])
+  assert.equal(await page.locator('iframe').count(), 0)
   await page.clock.install()
   await page.evaluate(() => render({ postId: 'two', activation: 'lazy', compact: true }))
   await page.frameLocator('iframe').locator('main').waitFor()

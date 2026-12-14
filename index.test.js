@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Comments, createMargit, MarginNote, threadKey } from './index.js'
+import { CommentCount, Comments, createMargit, MarginNote, threadKey } from './index.js'
 
 test('stable, isolated discussion titles', () => {
   assert.equal(threadKey('notes', 'hello'), 'notes/hello')
@@ -88,4 +88,16 @@ test('passages have stable keys and start closed without a widget', () => {
 test('disabled or unconfigured notes preserve the article', () => {
   assert.equal(renderNote({ disabled: true }), '<p>A paragraph.</p>')
   assert.equal(renderNote({ repository: null }), '<p>A paragraph.</p>')
+})
+
+test('counts render a loading placeholder for the correct post or passage on the server', () => {
+  const render = props => renderToStaticMarkup(createElement(CommentCount, {
+    repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
+    siteId: 'journal', postId: 'one', loadingFallback: 'Loading', errorFallback: 'Unavailable', ...props
+  }))
+  assert.match(render(), /data-margit-count="journal\/one" aria-busy="true">Loading/)
+  assert.match(render({ noteId: 'intro' }), /data-margit-count="journal\/one\/intro"/)
+  assert.equal(render({ disabled: true }), '')
+  assert.equal(render({ repository: null }), 'Unavailable')
+  assert.throws(() => render({ noteId: 'bad/id' }), TypeError)
 })

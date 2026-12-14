@@ -50,3 +50,12 @@ export interface MarginNoteProps extends Omit<CommentsProps, 'activation'> {
   closeLabel?: ReactNode
 }
 export declare function MarginNote(props: MarginNoteProps): ReactNode
+
+export interface CommentCountProps extends Pick<CommentsProps,
+  'repository' | 'siteId' | 'postId' | 'disabled' | 'className' | 'style' | 'loadingFallback'> {
+  /** Omit for the post discussion. Supply a stable passage ID for a Margin Note. */
+  noteId?: string
+  format?: (count: number) => ReactNode
+  errorFallback?: ReactNode
+}
+export declare function CommentCount(props: CommentCountProps): ReactNode

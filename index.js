@@ -37,23 +37,11 @@ export function Comments({ repository, siteId, postId, disabled, activation = 'l
   })
 }
 
-function Thread({
-  repository, term, activation, activateLabel = 'Load comments',
-  theme = 'preferred_color_scheme', lang = 'en', inputPosition = 'top',
-  compact = false, reactions = !compact, title, prompt, className, style,
-  fallback, loadingFallback, onLoad, onError
-}) {
-  const container = useRef(null)
+function useActivation(container, activation, eagerOnReturn = false) {
   const [active, setActive] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const callbacks = useRef({ onLoad, onError })
-  useEffect(() => {
-    callbacks.current = { onLoad, onError }
-  }, [onLoad, onError])
-
   useEffect(() => {
     if (activation === 'click' || active) return
-    if (new URLSearchParams(location.search).has('giscus') || !window.IntersectionObserver) {
+    if (!window.IntersectionObserver || (eagerOnReturn && new URLSearchParams(location.search).has('giscus'))) {
       setActive(true)
       return
     }
@@ -62,7 +50,24 @@ function Thread({
     }, { rootMargin: '400px' })
     observer.observe(container.current)
     return () => observer.disconnect()
-  }, [activation, active])
+  }, [activation, active, eagerOnReturn, container])
+
+  return [active, setActive]
+}
+
+function Thread({
+  repository, term, activation, activateLabel = 'Load comments',
+  theme = 'preferred_color_scheme', lang = 'en', inputPosition = 'top',
+  compact = false, reactions = !compact, title, prompt, className, style,
+  fallback, loadingFallback, onLoad, onError
+}) {
+  const container = useRef(null)
+  const [active, setActive] = useActivation(container, activation, true)
+  const [loading, setLoading] = useState(true)
+  const callbacks = useRef({ onLoad, onError })
+  useEffect(() => {
+    callbacks.current = { onLoad, onError }
+  }, [onLoad, onError])
 
   useEffect(() => {
     if (!active) return
@@ -138,10 +143,14 @@ function Thread({
   )
 }
 
+function noteKey(siteId, postId, noteId) {
+  validateIds(noteId)
+  return threadKey(siteId, postId) + '/' + noteId
+}
+
 export function MarginNote({ repository, siteId, postId, noteId, disabled, children, ...props }) {
   if (disabled || !configured(repository)) return children ?? null
-  validateIds(noteId)
-  const term = threadKey(siteId, postId) + '/' + noteId
+  const term = noteKey(siteId, postId, noteId)
   return createElement(Passage, {
     ...props, repository, term, children,
     key: JSON.stringify([repository.repo, repository.repoId, repository.categoryId, term])
@@ -188,4 +197,66 @@ function Passage({
       open && createElement(Thread, { ...props, term, activation: 'lazy' })
     )
   )
+}
+
+// Share simultaneous reads, but never retain a stale count across later visits.
+const pendingCounts = new Map()
+
+async function readCount(url) {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 15000)
+  try {
+    return await requestCount(url, controller.signal)
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+async function requestCount(url, signal) {
+  const response = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+  const data = await response.json()
+  if (response.status === 404 && data?.error === 'Discussion not found') return 0
+  const count = data?.discussion?.totalCommentCount
+  if (!response.ok || !Number.isSafeInteger(count) || count < 0) {
+    throw new Error('Could not read the giscus comment count')
+  }
+  return count
+}
+
+export function CommentCount({ repository, siteId, postId, noteId, disabled, ...props }) {
+  if (disabled) return null
+  if (!configured(repository)) return props.errorFallback ?? null
+  const term = noteId === undefined ? threadKey(siteId, postId) : noteKey(siteId, postId, noteId)
+  const params = new URLSearchParams({
+    repo: repository.repo, category: repository.category, term, strict: 'true', first: '1'
+  })
+  const url = 'https://giscus.app/api/discussions?' + params
+  return createElement(Count, { ...props, key: url, url, term })
+}
+
+function Count({ url, term, className, style, format, loadingFallback, errorFallback }) {
+  const container = useRef(null)
+  const [active] = useActivation(container, 'lazy')
+  const [count, setCount] = useState(undefined)
+
+  useEffect(() => {
+    if (!active) return
+    let mounted = true
+    if (!pendingCounts.has(url)) {
+      pendingCounts.set(url, readCount(url).finally(() => pendingCounts.delete(url)))
+    }
+    pendingCounts.get(url).then(
+      value => { if (mounted) setCount(value) },
+      () => { if (mounted) setCount(null) }
+    )
+    return () => { mounted = false }
+  }, [active, url])
+
+  let content = loadingFallback
+  if (count === null) content = errorFallback
+  else if (count !== undefined) content = format ? format(count) : count
+  return createElement('span', {
+    ref: container, className, style, 'data-margit-count': term,
+    'aria-busy': count === undefined
+  }, content)
 }

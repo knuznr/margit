@@ -5,7 +5,7 @@
 [![npm version](https://img.shields.io/npm/v/margit.svg)](https://www.npmjs.com/package/margit)
 [![MIT license](https://img.shields.io/badge/license-MIT-6441d9.svg)](https://github.com/knuznr/margit/blob/main/LICENSE)
 
-[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Margin Notes](#margin-notes) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
+[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Comment counts](#comment-counts) · [Margin Notes](#margin-notes) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
 [![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.2.0)](https://knuznr.github.io/margit/)
 
@@ -60,6 +60,30 @@ export function PostFooter({ postId }: { postId: string }) {
 ```
 
 Render `<PostFooter postId="hello-world" />` below the article. Scroll to the footer and look for the GitHub sign-in button. A new post can show zero comments before its discussion exists.
+
+## Comment counts
+
+Use `CommentCount` in a blog index card. Reuse the repository, site ID and permanent post ID from the article.
+
+```tsx
+import { CommentCount } from 'margit'
+
+<CommentCount
+  repository={repository}
+  siteId="journal"
+  postId={post.commentsId}
+  loadingFallback="…"
+  errorFallback="—"
+/>
+```
+
+The component renders a number in a `span`. For custom labels, pass `format={n => n === 1 ? '1 comment' : n + ' comments'}` in a client component. Add `noteId="invalidation"` to count one [Margin Note](#margin-notes) separately.
+
+A count includes top-level comments only. Replies and other passages are excluded. A missing discussion returns zero. A failed or rate-limited request shows `errorFallback` instead. Both fallbacks are empty by default.
+
+Each visible thread needs a read from the [giscus discussions endpoint](https://github.com/giscus/giscus/blob/main/pages/api/discussions/index.ts). Margit requests the smallest comment page, reads the total and discards the comment content. Concurrent reads for the same thread share a request. Counts refresh on remount. No iframe or GitHub token is needed. If your site restricts network connections, allow `https://giscus.app` in `connect-src`.
+
+Counts load within 400 pixels of the viewport, independently of the editor's click-to-load setting. For consent-based loading, pass `disabled={!hasConsent}` or mount the counter after consent.
 
 ## Margin Notes
 
@@ -224,6 +248,10 @@ Margit does not migrate existing discussions automatically. With [strict matchin
 
 ## API
 
+### `<CommentCount />`
+
+Use the same `repository`, `siteId` and `postId` as `Comments`. Optional props include `noteId`, `className`, `style`, `disabled`, `loadingFallback`, `errorFallback` and `format`. The formatter receives a nonnegative integer and returns a React node. Requests time out after 15 seconds. The span exposes its thread key through `data-margit-count`.
+
 ### `<MarginNote />`
 
 Accepts the [Comments props](#comments) except `activation`. The passage always starts closed. `className` and `style` target the inner thread. Use `[data-margit-note]` for the entire passage. Missing configuration or `disabled` preserves the article content without controls.
@@ -282,7 +310,7 @@ Both IDs must start with an ASCII letter or digit. Subsequent characters can als
 
 ## Roadmap
 
-**Planned** · Show comment counts on blog index pages with `<CommentCount />`, expose thread data through `useComments()` and highlight active discussions.
+**Planned** · Expose thread data through `useComments()` and highlight active discussions.
 
 **Exploring** · Reading reactions and Margit Studio, a visual theme builder.
 
