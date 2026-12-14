@@ -1,0 +1,17 @@
+@import url("https://giscus.app/themes/dark.css");
+
+main {
+  --color-canvas-default: #101627;
+  --color-canvas-subtle: #192138;
+  --color-canvas-inset: #0b1120;
+  --color-border-default: #374365;
+  --color-fg-default: #eef1ff;
+  --color-fg-muted: #a9b4d1;
+  --color-accent-fg: #94dace;
+  --color-accent-emphasis: #429e91;
+  --color-accent-subtle: #193b40;
+  --color-btn-primary-bg: #14695f;
+  --color-btn-primary-hover-bg: #0c7769;
+  --color-btn-primary-selected-bg: #10554e;
+  --color-btn-primary-disabled-bg: #14695f80;
+}

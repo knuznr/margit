@@ -5,7 +5,7 @@
 [![npm version](https://img.shields.io/npm/v/margit.svg)](https://www.npmjs.com/package/margit)
 [![MIT license](https://img.shields.io/badge/license-MIT-6441d9.svg)](https://github.com/knuznr/margit/blob/main/LICENSE)
 
-[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
+[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
 [![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png)](https://knuznr.github.io/margit/)
 
@@ -61,7 +61,84 @@ export function PostFooter({ postId }: { postId: string }) {
 
 Render `<PostFooter postId="hello-world" />` below the article. Scroll to the footer and look for the GitHub sign-in button. A new post can show zero comments before its discussion exists.
 
-### Keep the same thread after a move
+## Share settings across posts
+
+Call `createMargit` once at module scope with the repository from the setup example. It returns a React component. Each post must supply its own `postId` and can override any shared setting.
+
+```tsx
+'use client'
+
+import { createMargit } from 'margit'
+import { repository } from './repository'
+
+const BlogComments = createMargit({
+  repository,
+  siteId: 'journal',
+  activation: 'click',
+  activateLabel: 'Join the discussion',
+  inputPosition: 'bottom',
+  loadingFallback: <p role="status">Loading comments…</p>,
+})
+
+export function PostFooter({ postId }: { postId: string }) {
+  return (
+    <BlogComments
+      postId={postId}
+      title="Discussion"
+      prompt="What would you do differently?"
+      reactions={false}
+    />
+  )
+}
+```
+
+In Next.js, call the factory inside a client module. Keep it outside the render function so React can preserve the widget between renders.
+
+### Choose when to load
+
+- **Lazy (default)** mounts the widget within 400 pixels of the viewport, immediately after a giscus sign-in redirect or when IntersectionObserver is unavailable.
+- **Click** renders a native button. Margit waits for a click before mounting giscus, even on sign-in return. A new thread or remount requires another click. The default GitHub link remains available separately. Pass `fallback={false}` to hide it.
+- **Disabled** renders nothing, including the fallback. It leaves the GitHub discussion open on GitHub.
+
+## Customize comments
+
+### Style the wrapper
+
+Pass `className` and `style` to the existing `div[data-margit]`. Your site's CSS can control spacing, width and the GitHub link below the widget.
+
+```tsx
+<Comments
+  repository={repository}
+  siteId="journal"
+  postId={postId}
+  className="post-comments"
+  style={{ marginTop: '3rem' }}
+  theme="light"
+/>
+```
+
+```css
+.post-comments {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.post-comments > a {
+  color: #5834ba;
+}
+```
+
+### Style the editor and replies
+
+The editor and replies live in a separate iframe. Page styles stop at its boundary. To change colors inside it, replace `theme="light"` above with `theme="https://your-site.example/margit.css"`, using your own absolute HTTPS URL.
+
+1. Copy a file from `node_modules/margit/themes/` to your site's public assets. Choose [Margit](https://github.com/knuznr/margit/blob/main/themes/margit.css) for violet accents, [Paper](https://github.com/knuznr/margit/blob/main/themes/paper.css) for warm neutrals or [Midnight](https://github.com/knuznr/margit/blob/main/themes/midnight.css) for dark blue and teal. Each imports a giscus base theme. Use the matching filename in the URL.
+2. Serve the file as `text/css` without authentication. Allow the iframe to load it with `Access-Control-Allow-Origin: https://giscus.app` or `*` for a public stylesheet.
+3. Scroll to the thread and check the stylesheet request in your browser's Network panel. If you see a CORS error, check the response headers on the CSS file.
+
+Use a stylesheet you trust. See the [giscus custom theme guide](https://github.com/giscus/giscus/blob/main/ADVANCED-USAGE.md#data-theme). A fixed light theme stays light. To follow your site's switch, pass `theme={isDark ? 'dark' : 'light'}` or switch between two CSS URLs.
+
+## Keep the same thread after a move
 
 **A thread follows its IDs.** Margit passes `mapping="specific"`, `term={threadKey(siteId, postId)}` and `strict="1"` to giscus. The key is the literal string `siteId/postId`. Margit never reads the pathname to build it.
 
@@ -90,7 +167,7 @@ The slug fallback works until you rename a post. For new posts, assign a permane
 
 Check the wrapper’s `data-margit` attribute before and after the move. Both pages should produce `journal/hello`. Two different posts with that same key in the same repository and category will share comments.
 
-#### Moving from pathname-based giscus
+### Moving from pathname-based giscus
 
 Margit does not migrate existing discussions automatically. With [strict matching](https://github.com/giscus/giscus/blob/main/ADVANCED-USAGE.md#data-strict), giscus looks for the SHA-1 hash of the expected title in the discussion body. Renaming a discussion alone can leave the old hash in place.
 
@@ -113,11 +190,26 @@ Margit does not migrate existing discussions automatically. With [strict matchin
 | `repository` | `Repository` | Required. All four fields in the example must be present. |
 | `siteId` | `string` | Required. Distinguishes sites sharing a discussion category. |
 | `postId` | `string` | Required. Identifies a post within the site. |
-| `theme` | giscus theme | Defaults to `preferred_color_scheme`. Pass `light` or `dark` to follow your site switch. |
+| `title` | `ReactNode` | Optional heading inside an `h2`. |
+| `prompt` | `ReactNode` | Optional discussion question inside a paragraph. |
+| `inputPosition` | `'top'` or `'bottom'` | Editor position. Defaults to `'top'`. |
+| `reactions` | `boolean` | Show discussion reactions. Defaults to true unless compact. |
+| `compact` | `boolean` | Hide discussion reactions and the default link. Explicit `reactions` and `fallback` take priority. |
+| `disabled` | `boolean` | Skip the entire section. Defaults to false. |
+| `activation` | `'lazy'` or `'click'` | Defaults to `'lazy'`. |
+| `activateLabel` | `ReactNode` | Click-mode button content. Defaults to “Load comments”. |
+| `loadingFallback` | `ReactNode` | Optional skeleton or status message shown after activation until the first size report, error or timeout. |
+| `onLoad` | `() => void` | Called once on the widget's first positive height report. |
+| `onError` | `(error: Error) => void` | Reports giscus errors and a 30-second startup timeout. |
+| `className` | `string` | CSS classes for the outer div. |
+| `style` | `CSSProperties` | Inline React styles for the outer div. |
+| `theme` | giscus theme or HTTPS CSS URL | Styles the iframe. Defaults to `preferred_color_scheme`. |
 | `lang` | giscus language | Defaults to `en`. Use `tr` for Turkish. |
 | `fallback` | `ReactNode` | Replaces the permanent GitHub Discussions link below the widget. Pass `false` to hide it. |
 
 If repository fields are missing, Margit renders only the supplied fallback, or nothing. The fallback also appears when the widget loads successfully. It does not detect network failures.
+
+A size report indicates that the frame has rendered. It does not guarantee that all replies have loaded. Margit ignores the expected “Discussion not found” message on fresh posts. A timeout leaves the frame mounted, so a slow widget can still trigger `onLoad` later. Margit cannot identify every network failure inside the iframe.
 
 ### `threadKey(siteId, postId)`
 
@@ -131,9 +223,19 @@ Both IDs must start with an ASCII letter or digit. Subsequent characters can als
 
 ## Troubleshooting
 
-- **Only a link appears.** Scroll near the footer and check whether the browser blocks giscus.app. On a GitHub sign-in return, Margit loads immediately when the query contains `giscus`.
+- **Only a link appears.** In click mode, press the load button. Otherwise scroll near the footer and check whether the browser blocks giscus.app. In lazy mode, on a GitHub sign-in return, Margit loads immediately when the query contains `giscus`.
 - **The thread is empty after a rename.** Compare the wrapper’s `data-margit` value with the original discussion title. Restore the previous IDs and category.
 - **GitHub cannot find the repository.** Check app access, repository visibility and the two IDs in the configurator. If you restrict [allowed origins](https://github.com/giscus/giscus/blob/main/ADVANCED-USAGE.md), include the exact site origin.
+
+## Roadmap
+
+**Next release** · Margin Notes for paragraph-level discussions.
+
+**Planned** · Show comment counts on blog index pages with `<CommentCount />`, expose thread data through `useComments()` and highlight active discussions.
+
+**Exploring** · Reading reactions and Margit Studio, a visual theme builder.
+
+[Open an issue](https://github.com/knuznr/margit/issues/new) to suggest a feature or share how you'd use it.
 
 ## Contributing
 

@@ -1,6 +1,6 @@
 {
   "name": "margit",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "GitHub-powered conversations for your blog",
   "repository": {
     "type": "git",
@@ -12,15 +12,22 @@
   "types": "./index.d.ts",
   "files": [
     "index.js",
-    "index.d.ts"
+    "index.d.ts",
+    "themes/*.css"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:browser": "node browser-check.mjs"
   },
   "peerDependencies": {
     "react": ">=18"
   },
   "dependencies": {
     "@giscus/react": "^3.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "react-dom": "^19.3.1"
   }
 }

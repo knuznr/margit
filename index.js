@@ -3,48 +3,137 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import Giscus from '@giscus/react'
 
-export function threadKey(siteId, postId) {
-  for (const id of [siteId, postId]) {
+function validateIds(...ids) {
+  for (const id of ids) {
     if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/i.test(id)) {
       throw new TypeError('Use letters, digits, dots, underscores or hyphens for Margit IDs')
     }
   }
+}
+
+export function threadKey(siteId, postId) {
+  validateIds(siteId, postId)
   return siteId + '/' + postId
 }
 
-export function Comments({ repository, siteId, postId, theme = 'preferred_color_scheme', lang = 'en', fallback }) {
+export function createMargit(defaults) {
+  return function ConfiguredComments(props) {
+    return createElement(Comments, { ...defaults, ...props })
+  }
+}
+
+function configured(repository) {
+  return repository?.repo && repository.repoId && repository.category && repository.categoryId
+}
+
+export function Comments({ repository, siteId, postId, disabled, activation = 'lazy', ...props }) {
+  if (disabled) return null
+  if (!configured(repository)) return props.fallback ?? null
+  const term = threadKey(siteId, postId)
+  // A new discussion or activation policy starts with fresh consent and load state.
+  return createElement(Thread, {
+    ...props, repository, term, activation,
+    key: JSON.stringify([repository.repo, repository.repoId, repository.categoryId, term, activation])
+  })
+}
+
+function Thread({
+  repository, term, activation, activateLabel = 'Load comments',
+  theme = 'preferred_color_scheme', lang = 'en', inputPosition = 'top',
+  compact = false, reactions = !compact, title, prompt, className, style,
+  fallback, loadingFallback, onLoad, onError
+}) {
   const container = useRef(null)
-  const [visible, setVisible] = useState(false)
+  const [active, setActive] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const callbacks = useRef({ onLoad, onError })
   useEffect(() => {
-    if (!container.current) return
+    callbacks.current = { onLoad, onError }
+  }, [onLoad, onError])
+
+  useEffect(() => {
+    if (activation === 'click' || active) return
     if (new URLSearchParams(location.search).has('giscus') || !window.IntersectionObserver) {
-      setVisible(true)
+      setActive(true)
       return
     }
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true)
-        observer.disconnect()
-      }
+      if (entry.isIntersecting) setActive(true)
     }, { rootMargin: '400px' })
     observer.observe(container.current)
     return () => observer.disconnect()
-  }, [repository?.repo, postId])
+  }, [activation, active])
 
-  if (!repository?.repo || !repository.repoId || !repository.category || !repository.categoryId) {
-    return fallback ?? null
-  }
-  const term = threadKey(siteId, postId)
-  return createElement('div', { ref: container, 'data-margit': term },
-    visible && createElement(Giscus, {
-      key: [repository.repoId, repository.categoryId, term].join(':'),
+  useEffect(() => {
+    if (!active) return
+    let ready = false
+    const timeout = setTimeout(() => {
+      setLoading(false)
+      callbacks.current.onError?.(new Error('Margit received no response from giscus within 30 seconds'))
+    }, 30000)
+
+    function receive(event) {
+      if (event.origin !== 'https://giscus.app' || !event.source) return
+      const widget = container.current?.querySelector(':scope > giscus-widget')
+      const frame = widget?.shadowRoot?.querySelector('iframe')
+      if (event.source !== frame?.contentWindow) return
+      const data = event.data?.giscus
+      if (!data) return
+      if (!ready && Number.isFinite(data.resizeHeight) && data.resizeHeight > 0) {
+        ready = true
+        clearTimeout(timeout)
+        setLoading(false)
+        callbacks.current.onLoad?.()
+      }
+      // giscus creates a missing discussion on the first interaction.
+      if (typeof data.error === 'string' && !data.error.includes('Discussion not found')) {
+        clearTimeout(timeout)
+        setLoading(false)
+        callbacks.current.onError?.(new Error(data.error))
+      }
+    }
+    // giscus 3.1's widget listens globally and otherwise applies one iframe's
+    // resize to every open widget. Scope only the listener owned by this instance.
+    let unbind
+    function isolateWidget() {
+      const widget = container.current?.querySelector(':scope > giscus-widget')
+      const original = widget?.messageEventHandler
+      if (unbind || typeof original !== 'function') return
+      window.removeEventListener('message', original)
+      function scoped(event) {
+        const frame = widget.shadowRoot?.querySelector('iframe')
+        if (frame && event.source === frame.contentWindow) original(event)
+      }
+      window.addEventListener('message', scoped)
+      unbind = () => window.removeEventListener('message', scoped)
+    }
+    const observer = new MutationObserver(isolateWidget)
+    observer.observe(container.current, { childList: true })
+    isolateWidget()
+    window.addEventListener('message', receive)
+    return () => {
+      clearTimeout(timeout)
+      observer.disconnect()
+      unbind?.()
+      window.removeEventListener('message', receive)
+    }
+  }, [active])
+
+  return createElement('div', { ref: container, className, style, 'data-margit': term },
+    title != null && createElement('h2', null, title),
+    prompt != null && createElement('p', null, prompt),
+    !active && activation === 'click' && createElement('button', {
+      type: 'button', onClick: () => setActive(true)
+    }, activateLabel),
+    active && loading && loadingFallback,
+    active && createElement(Giscus, {
       repo: repository.repo, repoId: repository.repoId,
       category: repository.category, categoryId: repository.categoryId,
       mapping: 'specific', strict: '1', term, lang, theme,
-      inputPosition: 'top', reactionsEnabled: '1', loading: 'eager'
+      inputPosition, reactionsEnabled: reactions ? '1' : '0', loading: 'eager'
     }),
-    fallback ?? createElement('a', {
+    fallback ?? (!compact && createElement('a', {
       href: 'https://github.com/' + repository.repo + '/discussions'
-    }, 'GitHub Discussions')
+    }, 'GitHub Discussions'))
   )
 }
