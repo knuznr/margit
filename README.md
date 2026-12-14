@@ -7,7 +7,7 @@
 
 [Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
-[![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png)](https://knuznr.github.io/margit/)
+[![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.2.0)](https://knuznr.github.io/margit/)
 
 The demo runs locally in your browser. Try writing a comment, then switch to **Code** to see the React example. Refreshing clears your changes.
 
