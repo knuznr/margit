@@ -1,0 +1,15 @@
+/* Keep giscus defaults for Markdown, code highlighting and other controls. */
+@import url("https://giscus.app/themes/light.css");
+
+main {
+  --color-accent-fg: #5834ba;
+  --color-accent-emphasis: #6441d9;
+  --color-accent-muted: #c8baf6;
+  --color-accent-subtle: #f2eeff;
+  --color-btn-primary-bg: #6441d9;
+  --color-btn-primary-hover-bg: #5331bd;
+  --color-btn-primary-selected-bg: #45259f;
+  --color-btn-primary-disabled-bg: #6441d980;
+  --color-border-default: #d9d3eb;
+  --color-canvas-subtle: #f8f7fc;
+}

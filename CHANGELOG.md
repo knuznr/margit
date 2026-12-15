@@ -4,6 +4,8 @@
 
 - Open a paragraph discussion with `MarginNote`. A stable passage ID keeps the thread attached as the article changes. Selected text appears as a local quote.
 - Show top-level comment counts in blog cards with `CommentCount`. Pass a passage ID to count a Margin Note separately.
+- Connect a same-origin count endpoint for sites where the browser cannot query giscus directly.
+- Try the interactive playground with separate sample threads, five themes, downloadable CSS and generated React and Next.js examples.
 - Existing post discussions keep their keys. Both additions are opt-in.
 
 ## 0.2.0

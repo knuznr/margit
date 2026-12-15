@@ -7,9 +7,11 @@
 
 [Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Comment counts](#comment-counts) · [Margin Notes](#margin-notes) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
-[![Margit demo with a comment editor, reactions and a switch between preview and code](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.2.0)](https://knuznr.github.io/margit/)
+[![Two paragraphs with independent discussion buttons, a theme picker and React code preview](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.3.0)](https://knuznr.github.io/margit/)
 
-The demo runs locally in your browser. Try writing a comment, then switch to **Code** to see the React example. Refreshing clears your changes.
+Try **Margin Notes** in the [playground](https://knuznr.github.io/margit/). Select a sentence, open its discussion and add a comment. Switch to **Counts** to see which total changed. The sample discussions stay in your browser and reset on refresh.
+
+Choose Margit, Paper, Midnight, Light or Dark. Open **Customize example** to change the IDs, editor position and reactions. **Code** generates a copyable React component for those settings. Replace the sample repository values before using it. The three custom presets include downloadable CSS.
 
 For a full Next.js example, [Swiss Folio](https://github.com/knuznr/swiss-folio) includes Margit as an optional integration. See [how the blog connects each post](https://github.com/knuznr/swiss-folio/blob/main/app/components/blog-comments.tsx) or [try the live integration](https://kaanuzuner.dev/blog/time-complexity#comments).
 
@@ -84,6 +86,8 @@ A count includes top-level comments only. Replies and other passages are exclude
 
 For production, provide a same-origin route such as `/api/comment-count`. Margit sends a GET with `?term=journal%2Fcaching` and expects JSON such as `{ "count": 4 }`. Validate the term against your published posts, use a fixed repository and category, and cache results. Return zero only for an empty or missing thread. Use a non-2xx status for other errors.
 
+For a Next.js App Router example, choose **Counts → Code → Show Next.js route** in the [playground](https://knuznr.github.io/margit/). Save the handler as `app/api/comment-count/route.ts`, set the same repository and category as your component, and replace the example keys with your published IDs.
+
 Without `endpoint`, Margit queries the [giscus discussions endpoint](https://github.com/giscus/giscus/blob/main/pages/api/discussions/index.ts) directly. This works only on origins allowed by giscus CORS. Concurrent reads for the same URL share one request. Counts refresh on remount. No iframe or browser token is required.
 
 Counts load within 400 pixels of the viewport, independently of the editor's click-to-load setting. For consent-based loading, pass `disabled={!hasConsent}` or mount the counter after consent.
@@ -107,6 +111,8 @@ import { MarginNote } from 'margit'
 ```
 
 Select text entirely inside the passage and choose **Discuss selection**. The quote appears locally above the editor. Margit never sends the selection to giscus or inserts it into the comment. To include a quote in a public reply, copy and paste it yourself. Readers can also open the whole passage with the button using Enter or Space.
+
+[![A local quote and its paragraph discussion in the Midnight theme](https://raw.githubusercontent.com/knuznr/margit/main/docs/margin-note.png?v=0.3.0)](https://knuznr.github.io/margit/)
 
 Every selection in this passage shares `journal/caching/invalidation`. The article's main thread remains `journal/caching`. Use a unique, permanent `noteId` per passage with the same character rules as `postId`. Keep it when editing or reordering paragraphs. Reusing it elsewhere in the same post shares the discussion.
 
@@ -253,7 +259,7 @@ Margit does not migrate existing discussions automatically. With [strict matchin
 
 ### `<CommentCount />`
 
-Use the same `repository`, `siteId` and `postId` as `Comments`. Optional props include `noteId`, `className`, `style`, `disabled`, `loadingFallback`, `errorFallback` and `format`. The formatter receives a nonnegative integer and returns a React node. Requests time out after 15 seconds. The span exposes its thread key through `data-margit-count`.
+Use the same `repository`, `siteId` and `postId` as `Comments`. Optional props include `endpoint`, `noteId`, `className`, `style`, `disabled`, `loadingFallback`, `errorFallback` and `format`. The formatter receives a nonnegative integer and returns a React node. Requests time out after 15 seconds. The span exposes its thread key through `data-margit-count`.
 
 ### `<MarginNote />`
 

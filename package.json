@@ -17,7 +17,8 @@
   ],
   "scripts": {
     "test": "node --test",
-    "test:browser": "node browser-check.mjs"
+    "test:browser": "node browser-check.mjs",
+    "test:demo": "node demo-check.mjs"
   },
   "peerDependencies": {
     "react": ">=18"

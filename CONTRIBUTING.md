@@ -33,7 +33,7 @@ The tests use Node’s built-in test runner. They exercise thread keys, input va
 - For appearance changes, switch themes and navigate with a keyboard. For sign-in changes, check the OAuth return on an allowed origin.
 - Use a dedicated test category for any real comments. Comments are public.
 
-**Demo changes.** Open `docs/index.html` in a browser. The demo uses local sample data and does not mount the npm package. Try adding a comment, toggling a reaction, switching themes and copying the code. Check narrow and wide screens. If the appearance changed, refresh `docs/preview.png` with a clean 1440 × 860 viewport before entering any personal data.
+**Demo changes.** Open `docs/index.html` in a browser. The demo uses local sample data and does not mount the npm package. Try adding a comment, toggling a reaction, switching themes and copying the code. Check narrow and wide screens. Run `npm run test:demo` to check all three modes, local counts, theme files, code generation, keyboard controls and narrow screens. If a theme changes, copy the updated file from `themes/` to `docs/themes/` so GitHub Pages can serve it. After visual changes run `npm run test:demo -- --screenshots` to refresh the clean 1440 × 860 preview and the Midnight discussion screenshot. Check both images and their versioned README links.
 
 ## Submit a pull request
 

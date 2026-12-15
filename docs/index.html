@@ -16,51 +16,103 @@
 </nav>
 <main>
 <section class="intro">
-<div class="version"><i></i> React · v0.2.0</div>
+<div class="version"><i></i> React · v0.3.0</div>
 <h1>Margit</h1>
 <h2>GitHub comments<br>for your blog.</h2>
-<p>Drop one React component into your posts. Your readers sign in with GitHub and the conversation lives in Discussions.</p>
+<p>Give a whole post or a single paragraph its own thread. Margit keeps the comments in GitHub Discussions, even when a URL changes.</p>
 <button id="install" aria-label="Copy installation command"><code>pnpm add margit</code><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/></svg></button>
 <div role="status" id="status"></div>
 </section>
 <section class="stage" aria-label="Interactive demo">
 <div class="tools">
-<div class="switch"><button id="preview" aria-pressed="true">Preview</button><button id="source" aria-pressed="false">Code</button></div>
-<button id="theme" aria-label="Toggle preview theme" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.5 9.5 0 1 0 21 14Z"/></svg></button>
+  <div class="switch" role="group" aria-label="Demo view">
+    <button id="preview" aria-pressed="true">Preview</button>
+    <button id="source" aria-pressed="false"><span aria-hidden="true">&lt;/&gt;</span> Code</button>
+  </div>
+  <label class="theme-picker">
+    <span aria-hidden="true"></span>
+    <select id="theme" aria-label="Preview theme">
+      <option value="margit">Margit</option>
+      <option value="paper">Paper</option>
+      <option value="midnight">Midnight</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
 </div>
-<div class="panel">
-<div id="thread">
-<header><strong id="count">2 comments</strong><small>Local demo</small></header>
-<form>
-<textarea aria-label="Write a comment" placeholder="Join the conversation…" maxlength="1000" required></textarea>
-<footer><span>Only visible to you</span><button id="submit" disabled>Comment</button></footer>
-</form>
-<div id="posts" aria-live="polite"></div>
+<div class="panel" data-theme="margit">
+  <div class="modes" role="group" aria-label="Component">
+    <button data-mode="notes" aria-pressed="true">Margin Notes</button>
+    <button data-mode="comments" aria-pressed="false">Comments</button>
+    <button data-mode="counts" aria-pressed="false">Counts</button>
+  </div>
+  <div id="demo">
+    <div id="notes">
+      <h3>How fast is fast enough?</h3>
+      <p class="hint">Select a few words or open a paragraph’s discussion.</p>
+      <section class="passage" data-note="growth">
+        <p>A stopwatch tells you how long a program ran. Time complexity tells you how that time grows as you give it more work.</p>
+        <button class="discuss" aria-expanded="false" aria-controls="thread-growth"></button>
+        <div id="thread-growth" hidden></div>
+      </section>
+      <section class="passage" data-note="search">
+        <p>Think of guessing a number between 1 and 100. If each guess cuts the range in half, seven guesses are enough.</p>
+        <button class="discuss" aria-expanded="false" aria-controls="thread-search"></button>
+        <div id="thread-search" hidden></div>
+      </section>
+    </div>
+    <div id="comments" hidden>
+      <button id="load" hidden>Load comments</button>
+      <div id="thread-post"></div>
+    </div>
+    <div id="counts" hidden>
+      <h3>Comment counts</h3>
+      <p class="hint">Open a thread and add a comment to see its count change.</p>
+      <div id="totals"></div>
+      <p class="hint">The post count excludes paragraph discussions and replies.</p>
+    </div>
+  </div>
+  <div id="code" hidden>
+    <header><strong id="filename"></strong><button id="copy" aria-live="polite">Copy code</button></header>
+    <pre tabindex="0" aria-label="Generated React example"><code></code></pre>
+    <p id="setup"></p>
+    <button id="route" hidden>Show Next.js route</button>
+    <a id="css" download>Download theme CSS</a>
+    <a href="https://giscus.app/" target="_blank" rel="noopener">Get repository IDs ↗</a>
+  </div>
+  <details id="settings">
+    <summary>Customize example</summary>
+    <div class="options">
+      <label>Site ID<input id="site" autocomplete="off" value="journal" required pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"></label>
+      <label>Post ID<input id="post" autocomplete="off" value="time-complexity" required pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"></label>
+      <div id="editor">
+        <label>Editor<select id="position"><option value="top">Top</option><option value="bottom">Bottom</option></select></label>
+        <label><input id="reactions" type="checkbox" checked> Reactions</label>
+        <label id="privacy"><input id="click" type="checkbox"> Click to load</label>
+      </div>
+    </div>
+    <p id="invalid" role="alert" hidden>Start each ID with a letter or digit. Use only letters, digits, dots, underscores and hyphens.</p>
+  </details>
 </div>
-<div id="code" hidden>
-<header><strong>PostFooter.tsx</strong><button id="copy">Copy</button></header>
-<pre><code><em>import</em> { Comments } <em>from</em> 'margit'
-
-<em>const</em> repository = {
-  repo: 'owner/blog',
-  repoId: 'YOUR_REPO_ID',
-  category: 'Announcements',
-  categoryId: 'YOUR_CATEGORY_ID',
-} as const
-
-<em>export default function</em> PostFooter() {
-  return (
-    &lt;Comments
-      repository={repository}
-      siteId="journal"
-      postId="hello-world"
-      theme="<span id="mode">light</span>"
-    /&gt;
-  )
-}</code></pre>
-<a href="https://giscus.app/">Get your repository IDs ↗</a>
-</div>
-</div>
+<p class="privacy">Local demo · Comments disappear on refresh</p>
 </section>
 </main>
-</body></html>
+<template id="thread-template">
+  <blockquote hidden></blockquote>
+  <div class="discussion">
+    <header><strong class="count"></strong></header>
+    <form>
+      <textarea aria-label="Write a comment" placeholder="Join the conversation…" maxlength="1000" required></textarea>
+      <footer><span>Only visible to you</span><button type="submit" disabled>Comment</button></footer>
+    </form>
+    <div class="posts" aria-live="polite"></div>
+  </div>
+</template>
+<template id="comment-template">
+  <article>
+    <span class="avatar"></span>
+    <div><div class="meta"><b></b><span></span></div><p></p><button class="like" aria-pressed="false"></button></div>
+  </article>
+</template>
+</body>
+</html>
