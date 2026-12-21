@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-21)
 
 - Check article revisions offline with `margit-check` or `checkThreadHealth`. Review missing passage keys, duplicate IDs and post identity changes before publishing.
 

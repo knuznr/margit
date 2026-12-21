@@ -7,7 +7,7 @@
 
 [Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Comment counts](#comment-counts) · [Margin Notes](#margin-notes) · [Thread Health](#thread-health) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
-[![Two paragraphs with independent discussion buttons, a theme picker and React code preview](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.4.0-next.0)](https://knuznr.github.io/margit/)
+[![Two paragraphs with independent discussion buttons, a theme picker and React code preview](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.4.0)](https://knuznr.github.io/margit/)
 
 Try **Margin Notes** in the [playground](https://knuznr.github.io/margit/). Select a sentence, open its discussion and add a comment. Switch to **Counts** to see which total changed. The sample discussions stay in your browser and reset on refresh.
 
@@ -113,7 +113,7 @@ import { MarginNote } from 'margit'
 
 Select text entirely inside the passage and choose **Discuss selection**. The quote appears locally above the editor. Margit never sends the selection to giscus or inserts it into the comment. To include a quote in a public reply, copy and paste it yourself. Readers can also open the whole passage with the button using Enter or Space.
 
-[![A local quote and its paragraph discussion in the Midnight theme](https://raw.githubusercontent.com/knuznr/margit/main/docs/margin-note.png?v=0.4.0-next.0)](https://knuznr.github.io/margit/)
+[![A local quote and its paragraph discussion in the Midnight theme](https://raw.githubusercontent.com/knuznr/margit/main/docs/margin-note.png?v=0.4.0)](https://knuznr.github.io/margit/)
 
 Every selection in this passage shares `journal/caching/invalidation`. The article's main thread remains `journal/caching`. Use a unique, permanent `noteId` per passage with the same character rules as `postId`. Keep it when editing or reordering paragraphs. Reusing it elsewhere in the same post shares the discussion.
 
