@@ -493,7 +493,15 @@ h3 {
   padding: 0 0 0 16px;
   border-left: 3px solid var(--line);
 }
-.passage:focus-within, .passage:hover, .passage:has([aria-expanded="true"]) {
+.permalink {
+  display: inline-block;
+  margin-inline-start: 10px;
+  color: var(--accent);
+  font-size: 14px;
+  text-underline-offset: 3px;
+  line-height: 36px;
+}
+.passage:target, .passage:focus-within, .passage:hover, .passage:has([aria-expanded="true"]) {
   border-color: var(--accent);
 }
 .passage > p {

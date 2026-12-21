@@ -148,6 +148,14 @@ function noteKey(siteId, postId, noteId) {
   return threadKey(siteId, postId) + '/' + noteId
 }
 
+function passageId(term) {
+  return 'margit/' + term
+}
+
+export function noteHash(siteId, postId, noteId) {
+  return '#' + passageId(noteKey(siteId, postId, noteId))
+}
+
 export function MarginNote({ repository, siteId, postId, noteId, disabled, children, ...props }) {
   if (disabled || !configured(repository)) return children ?? null
   const term = noteKey(siteId, postId, noteId)
@@ -158,7 +166,8 @@ export function MarginNote({ repository, siteId, postId, noteId, disabled, child
 }
 
 function Passage({
-  children, term, activateLabel = 'Discuss this passage',
+  children, term, permalink = false, permalinkLabel = 'Link to passage',
+  activateLabel = 'Discuss this passage',
   selectionLabel = 'Discuss selection', closeLabel = 'Close discussion', ...props
 }) {
   const content = useRef(null)
@@ -167,6 +176,16 @@ function Passage({
   // null means closed. An empty quote opens the whole passage.
   const [quote, setQuote] = useState(null)
   const open = quote !== null
+  const id = permalink ? passageId(term) : undefined
+
+  // Client rendering can miss the browser's initial fragment scroll.
+  useEffect(() => {
+    if (!id) return
+    const wrapper = content.current.parentElement
+    if (wrapper.ownerDocument.location?.hash === '#' + id && !wrapper.matches(':target')) {
+      wrapper.scrollIntoView()
+    }
+  }, [id])
 
   useEffect(() => {
     const element = content.current
@@ -181,7 +200,7 @@ function Passage({
     return () => doc.removeEventListener('selectionchange', update)
   }, [])
 
-  return createElement('div', { 'data-margit-note': term },
+  return createElement('div', { 'data-margit-note': term, id },
     createElement('div', { ref: content }, children),
     createElement('button', {
       type: 'button', 'aria-expanded': open, 'aria-controls': panelId,
@@ -192,6 +211,7 @@ function Passage({
         event.currentTarget.focus()
       }
     }, open ? closeLabel : selection ? selectionLabel : activateLabel),
+    permalink && createElement('a', { href: '#' + id, 'data-margit-permalink': '' }, permalinkLabel),
     createElement('div', { id: panelId, hidden: !open },
       quote && createElement('blockquote', { style: { overflowWrap: 'anywhere' } }, quote),
       open && createElement(Thread, { ...props, term, activation: 'lazy' })

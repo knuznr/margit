@@ -46,9 +46,14 @@ export interface MarginNoteProps extends Omit<CommentsProps, 'activation'> {
   /** Stable identifier unique within this post. */
   noteId: string
   children: ReactNode
+  /** Give the passage a stable fragment and show a link next to the discussion button. */
+  permalink?: boolean
+  permalinkLabel?: ReactNode
   selectionLabel?: ReactNode
   closeLabel?: ReactNode
 }
+/** Fragment including the leading # for a MarginNote with permalink enabled. */
+export declare function noteHash(siteId: string, postId: string, noteId: string): string
 export declare function MarginNote(props: MarginNoteProps): ReactNode
 
 export interface CommentCountProps extends Pick<CommentsProps,

@@ -7,7 +7,7 @@
 
 [Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Comment counts](#comment-counts) · [Margin Notes](#margin-notes) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
-[![Two paragraphs with independent discussion buttons, a theme picker and React code preview](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.3.0)](https://knuznr.github.io/margit/)
+[![Two paragraphs with independent discussion buttons, a theme picker and React code preview](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.4.0-next.0)](https://knuznr.github.io/margit/)
 
 Try **Margin Notes** in the [playground](https://knuznr.github.io/margit/). Select a sentence, open its discussion and add a comment. Switch to **Counts** to see which total changed. The sample discussions stay in your browser and reset on refresh.
 
@@ -104,6 +104,7 @@ import { MarginNote } from 'margit'
   siteId="journal"
   postId="caching"
   noteId="invalidation"
+  permalink
   compact
 >
   <p>We invalidate a cached result whenever its source changes.</p>
@@ -112,13 +113,32 @@ import { MarginNote } from 'margit'
 
 Select text entirely inside the passage and choose **Discuss selection**. The quote appears locally above the editor. Margit never sends the selection to giscus or inserts it into the comment. To include a quote in a public reply, copy and paste it yourself. Readers can also open the whole passage with the button using Enter or Space.
 
-[![A local quote and its paragraph discussion in the Midnight theme](https://raw.githubusercontent.com/knuznr/margit/main/docs/margin-note.png?v=0.3.0)](https://knuznr.github.io/margit/)
+[![A local quote and its paragraph discussion in the Midnight theme](https://raw.githubusercontent.com/knuznr/margit/main/docs/margin-note.png?v=0.4.0-next.0)](https://knuznr.github.io/margit/)
 
 Every selection in this passage shares `journal/caching/invalidation`. The article's main thread remains `journal/caching`. Use a unique, permanent `noteId` per passage with the same character rules as `postId`. Keep it when editing or reordering paragraphs. Reusing it elsewhere in the same post shares the discussion.
 
 The widget mounts only after the reader opens the passage and it approaches the viewport. Closing removes the iframe and the local quote. Save any unfinished reply before closing. After a sign-in redirect, reopen the passage to resume.
 
+### Link to a passage
+
+With `permalink`, readers can copy **Link to passage** using the browser’s link menu. Following it scrolls to the passage and leaves the discussion closed. The fragment contains only the three IDs. The browser keeps the current page URL, including its query string.
+
+To send readers directly from a blog index to the passage, combine the current article path with `noteHash` in a client component.
+
+```jsx
+import { noteHash } from 'margit'
+
+<a href={'/posts/caching' + noteHash('journal', 'caching', 'invalidation')}>
+  Jump to cache invalidation
+</a>
+```
+
+The result is `/posts/caching#margit/journal/caching/invalidation`. Keep the IDs when rewriting or moving a paragraph. If you split it, keep the old ID on the part that still fits the discussion and give the other part a new one. Use each linked ID once per page. Redirect old article URLs if the path changes. Leave `permalink` off if your router uses the URL fragment for navigation.
+
 ```css
+[data-margit-permalink] { margin-inline-start: 0.75rem; }
+[data-margit-note]:target { outline: 2px solid currentColor; }
+
 [data-margit-note] > button {
   color: #5834ba;
   background: transparent;
@@ -270,6 +290,8 @@ Accepts the [Comments props](#comments) except `activation`. The passage always 
 | `noteId` | `string` | Required. Stable passage identifier within a post. |
 | `children` | `ReactNode` | Required. The passage to discuss. |
 | `activateLabel` | `ReactNode` | Defaults to “Discuss this passage”. |
+| `permalink` | `boolean` | Add a fragment target and a native link. Defaults to `false`. |
+| `permalinkLabel` | `ReactNode` | Defaults to “Link to passage”. |
 | `selectionLabel` | `ReactNode` | Defaults to “Discuss selection”. |
 | `closeLabel` | `ReactNode` | Defaults to “Close discussion”. |
 

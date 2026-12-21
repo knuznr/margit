@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Link directly to a passage with `<MarginNote permalink>` or build a link from a blog index with `noteHash(siteId, postId, noteId)`. Following the link leaves the discussion closed.
+
 ## 0.3.0 (2026-12-15)
 
 - Open a paragraph discussion with `MarginNote`. A stable passage ID keeps the thread attached as the article changes. Selected text appears as a local quote.

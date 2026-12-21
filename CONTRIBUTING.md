@@ -26,7 +26,7 @@ The tests use Node’s built-in test runner. They exercise thread keys, input va
 
 **Package behavior.** Add a regression test where possible. Run `npm test` and `npm pack --dry-run`. Check that the package includes the implementation, declarations, package manifest, README, theme stylesheets and license. Keep demo assets out of the tarball.
 
-**React integration.** Run `npm pack` in the repository. Install the resulting tarball in a separate React app with `npm install /absolute/path/to/margit-0.2.0.tgz`, adjusting the filename to the version npm printed. Use the [README example](README.md#add-a-thread-below-your-post) with a test repository. Remove the generated tarball after testing.
+**React integration.** Run `npm pack` in the repository. Install the resulting tarball in a separate React app with `npm install /absolute/path/to/margit-0.4.0-next.0.tgz`, adjusting the filename to the version npm printed. Use the [README example](README.md#add-a-thread-below-your-post) with a test repository. Remove the generated tarball after testing.
 
 - Scroll to a post footer and check that its widget loads.
 - Navigate to a different post and back. Check the title in `data-margit` and verify that comments stay with their post.

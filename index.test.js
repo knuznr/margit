@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { CommentCount, Comments, createMargit, MarginNote, threadKey } from './index.js'
+import { CommentCount, Comments, createMargit, MarginNote, noteHash, threadKey } from './index.js'
 
 test('stable, isolated discussion titles', () => {
   assert.equal(threadKey('notes', 'hello'), 'notes/hello')
@@ -83,6 +83,23 @@ test('passages have stable keys and start closed without a widget', () => {
   assert.doesNotMatch(html, /data-margit=|github.com|iframe/)
   assert.throws(() => renderNote({ noteId: 'intro/part' }), TypeError)
   assert.throws(() => renderNote({ noteId: undefined }), TypeError)
+})
+
+test('passage links are opt-in and validated', () => {
+  const hash = noteHash('journal', 'one', 'intro')
+  assert.equal(hash, '#margit/journal/one/intro')
+  assert.doesNotMatch(renderNote({}), /href=|id="margit[/]/)
+  const html = renderNote({ permalink: true, permalinkLabel: 'Bağlantı' })
+  assert.ok(html.includes('id="' + hash.slice(1) + '"'))
+  assert.ok(html.includes('href="' + hash + '"'))
+  assert.ok(html.includes('>Bağlantı</a>'))
+  assert.ok(renderNote({ permalink: true }).includes('>Link to passage</a>'))
+  assert.notEqual(hash, noteHash('journal', 'two', 'intro'))
+  assert.notEqual(hash, noteHash('other', 'one', 'intro'))
+  for (const id of ['a/b', '', '#', undefined]) {
+    assert.throws(() => noteHash('journal', 'one', id), TypeError)
+  }
+  assert.equal(renderNote({ disabled: true, permalink: true }), '<p>A paragraph.</p>')
 })
 
 test('disabled or unconfigured notes preserve the article', () => {

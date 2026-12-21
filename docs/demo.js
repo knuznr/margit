@@ -170,7 +170,7 @@ function generate() {
       const id = passage.dataset.note
       return mode === 'counts'
         ? '      <p>' + titles[id] + ' <CommentCount {...props} noteId="' + id + '" /></p>'
-        : '      <MarginNote {...props} noteId="' + id + '">\n        <p>' + passage.querySelector('p').textContent + '</p>\n      </MarginNote>'
+        : '      <MarginNote {...props} noteId="' + id + '" permalink>\n        <p>' + passage.querySelector('p').textContent + '</p>\n      </MarginNote>'
     })
     if (mode === 'counts') rows.unshift('      <p>Whole post <CommentCount {...props} /></p>')
     body = ['    <>', ...rows, '    </>'].join('\n')
@@ -299,3 +299,10 @@ async function copy(button, text) {
 $('#install').onclick = () => copy($('#install'), $('#install code').textContent)
 $('#copy').onclick = () => copy($('#copy'), $('pre code').textContent)
 show('notes', false)
+window.addEventListener('hashchange', () => {
+  const target = passages.find(p => '#' + p.id === location.hash)
+  if (target && (mode !== 'notes' || showingCode)) {
+    show('notes', false)
+    target.scrollIntoView()
+  }
+})

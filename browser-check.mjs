@@ -22,13 +22,13 @@ const { outputFiles } = await build({
         repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
         siteId: 'journal', postId: 'one', noteId
       }, createElement('p', { style: { overflowWrap: 'anywhere' } }, text)))
-      window.twoNotes = () => root.render(createElement('article', null,
-        ...['first', 'second'].map(noteId => createElement(MarginNote, {
-          key: noteId,
+      window.twoNotes = (permalink = false, edited = false) => root.render(createElement('article', null,
+        ...(edited ? ['second', 'first'] : ['first', 'second']).map(noteId => createElement(MarginNote, {
+          key: noteId, permalink,
           repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
           siteId: 'journal', postId: 'one', noteId,
           onLoad: () => events.push(noteId)
-        }, createElement('p', null, noteId)))
+        }, createElement('p', null, edited ? 'Edited ' + noteId : noteId)))
       ))
       window.localCount = () => root.render(createElement(CommentCount, {
         repository: { repo: 'owner/blog', repoId: 'r', category: 'Posts', categoryId: 'c' },
@@ -96,6 +96,30 @@ try {
   await button.waitFor()
   assert.equal(await page.locator('iframe').count(), 0)
   assert.equal(requests.length, 1)
+  await page.evaluate(() => {
+    document.querySelector('#app').style.paddingTop = '150vh'
+    history.replaceState(null, '', '/article#margit/journal/one/second')
+    twoNotes(true)
+  })
+  const linked = page.locator('[data-margit-note$="/second"]')
+  await linked.waitFor()
+  await page.waitForFunction(() => scrollY > 0)
+  const hash = '#margit/journal/one/second'
+  assert.equal(await linked.locator('a').getAttribute('href'), hash)
+  await page.evaluate(() => twoNotes(true, true))
+  await page.getByText('Edited second').waitFor()
+  assert.equal(await linked.evaluate(el => el.previousElementSibling), null)
+  assert.equal(await linked.locator('a').getAttribute('href'), hash)
+  await page.locator('[data-margit-note$="/first"] a').press('Enter')
+  await page.waitForURL('**/article#margit/journal/one/first')
+  await page.goBack()
+  assert.equal(new URL(page.url()).hash, hash)
+  assert.equal(await page.locator('iframe').count(), 0)
+  assert.equal(requests.length, 1)
+  await page.evaluate(() => {
+    document.querySelector('#app').style.paddingTop = ''
+    history.replaceState(null, '', '/article')
+  })
   await page.evaluate(() => note('intro'))
   const passage = page.locator('[data-margit-note] p')
   await passage.evaluate(p => window.getSelection().setBaseAndExtent(p.firstChild, 0, p.firstChild, 15))
