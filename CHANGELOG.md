@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Check article revisions offline with `margit-check` or `checkThreadHealth`. Review missing passage keys, duplicate IDs and post identity changes before publishing.
+
 - Link directly to a passage with `<MarginNote permalink>` or build a link from a blog index with `noteHash(siteId, postId, noteId)`. Following the link leaves the discussion closed.
 
 ## 0.3.0 (2026-12-15)

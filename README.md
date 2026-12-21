@@ -5,7 +5,7 @@
 [![npm version](https://img.shields.io/npm/v/margit.svg)](https://www.npmjs.com/package/margit)
 [![MIT license](https://img.shields.io/badge/license-MIT-6441d9.svg)](https://github.com/knuznr/margit/blob/main/LICENSE)
 
-[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Comment counts](#comment-counts) · [Margin Notes](#margin-notes) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
+[Try the demo](https://knuznr.github.io/margit/) · [Quick start](#install-from-npm) · [Comment counts](#comment-counts) · [Margin Notes](#margin-notes) · [Thread Health](#thread-health) · [Shared settings](#share-settings-across-posts) · [Styling](#customize-comments) · [Moving a post](#keep-the-same-thread-after-a-move) · [API](#api) · [Contribute](https://github.com/knuznr/margit/blob/main/CONTRIBUTING.md)
 
 [![Two paragraphs with independent discussion buttons, a theme picker and React code preview](https://raw.githubusercontent.com/knuznr/margit/main/docs/preview.png?v=0.4.0-next.0)](https://knuznr.github.io/margit/)
 
@@ -154,6 +154,41 @@ The result is `/posts/caching#margit/journal/caching/invalidation`. Keep the IDs
   padding-inline-start: 1rem;
 }
 ```
+
+## Thread Health
+
+Before publishing an edit, compare the IDs from the published article with the draft. Generate both snapshots from the same data you pass to Margit. Use one JSON file per revision of a single post.
+
+```json
+{ "siteId": "journal", "postId": "caching", "noteIds": ["intro", "invalidation"] }
+```
+
+Save the published version as `previous.json`. In `current.json`, try changing `invalidation` to `expiry`. With Margit installed, run the check locally or in CI.
+
+```sh
+npx --no-install margit-check previous.json current.json
+```
+
+The JSON report lists `journal/caching/invalidation` under `removed` and `journal/caching/expiry` under `added`. Restore the original ID to keep the discussion. Review intentional removals before updating the baseline.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Existing keys preserved. Reordering and additions are fine. |
+| 1 | Site or post key changed, a passage key disappeared, or the draft contains duplicate IDs. |
+| 2 | Invalid arguments, unreadable file, invalid JSON or malformed IDs. |
+
+For a custom build script, import the standalone helper directly.
+
+```js
+import { checkThreadHealth } from 'margit/health.js'
+
+const previous = { siteId: 'journal', postId: 'caching', noteIds: ['intro', 'invalidation'] }
+const current = { ...previous, noteIds: ['intro', 'expiry'] }
+const report = checkThreadHealth(previous, current)
+if (!report.ok) console.warn(report)
+```
+
+The check runs offline. It compares IDs only, so it cannot detect reused IDs on unrelated text, repository changes or whether a discussion has comments. It never moves or deletes discussions.
 
 ## Share settings across posts
 

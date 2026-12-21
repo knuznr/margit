@@ -2,19 +2,9 @@
 
 import { createElement, useEffect, useId, useRef, useState } from 'react'
 import Giscus from '@giscus/react'
+import { validateIds, threadKey } from './keys.js'
 
-function validateIds(...ids) {
-  for (const id of ids) {
-    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/i.test(id)) {
-      throw new TypeError('Use letters, digits, dots, underscores or hyphens for Margit IDs')
-    }
-  }
-}
-
-export function threadKey(siteId, postId) {
-  validateIds(siteId, postId)
-  return siteId + '/' + postId
-}
+export { threadKey }
 
 export function createMargit(defaults) {
   return function ConfiguredComments(props) {
